@@ -417,18 +417,26 @@ class App(ctk.CTk):
         self.after(0, self._do_quit)
 
     def _do_quit(self):
+        """彻底退出：停录制、停托盘、销毁窗口、终止进程（无残留）"""
+        self._is_closing = True
         if self.recorder.is_running:
             self.recorder.stop()
-        self.destroy()
+        if self.tray_icon:
+            try:
+                self.tray_icon.stop()
+            except Exception:
+                pass
+            self.tray_icon = None
+        try:
+            self.destroy()
+        finally:
+            import os
+            os._exit(0)   # 兜底：终止所有后台线程，确保进程不残留
 
     def _on_close(self):
-        """关闭窗口 → 最小化到托盘"""
-        if self._is_closing:
-            self._do_quit()
-            return
-
-        if self.tray_icon is None:
-            self._setup_tray()
-
-        self.withdraw()
-        self._append_log("已最小化到系统托盘")
+        """点右上角叉 → 直接退出程序（不最小化到托盘）"""
+        self._is_closing = True
+        if self.tray_icon:
+            self.tray_icon.stop()
+            self.tray_icon = None
+        self._do_quit()

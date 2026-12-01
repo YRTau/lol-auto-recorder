@@ -1,0 +1,13 @@
+# 复制本文件为 config.yaml 后填写（config.yaml 不会被上传）
+monitor:
+  cooldown: 5
+  poll_interval: 3
+  process_name: League of Legends.exe
+  startup_delay: 10
+obs:
+  host: localhost
+  password: ''          # 填 OBS WebSocket 密码
+  port: 4455
+output:
+  filename_template: LOL_{date}_{time}
+  recording_path: ''
